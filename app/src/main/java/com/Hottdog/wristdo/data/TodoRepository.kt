@@ -1,11 +1,11 @@
 package com.Hottdog.wristdo.data
-
 import android.content.Context
 import com.Hottdog.wristdo.reminder.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
 
 class TodoRepository(private val dao: TodoDao, private val scheduler: ReminderScheduler) {
     val todos: Flow<List<TodoEntity>> = dao.observeAll()
+    val recentlyDeleted: Flow<List<TodoEntity>> = dao.observeRecentlyDeleted()
 
     suspend fun getById(id: Long): TodoEntity? = dao.getById(id)
 
@@ -16,15 +16,18 @@ class TodoRepository(private val dao: TodoDao, private val scheduler: ReminderSc
     }
 
     suspend fun delete(todo: TodoEntity) {
-        dao.deleteById(todo.id)
+        dao.softDeleteById(todo.id)
         scheduler.cancel(todo.id)
     }
 
-    suspend fun restore(todo: TodoEntity) {
-        val restored = todo.copy(isDone = false, updatedAt = System.currentTimeMillis())
-        dao.upsert(restored)
-        scheduleReminder(restored)
+    suspend fun restoreFromBin(todo: TodoEntity) {
+        dao.restoreById(todo.id)
+        val restored = todo.copy(isDeleted = false, deletedAt = null)
+        if (!restored.isDone) scheduleReminder(restored)
     }
+
+    suspend fun permanentlyDelete(todo: TodoEntity) = dao.permanentlyDeleteById(todo.id)
+    suspend fun clearBin() = dao.clearRecycleBin()
 
     suspend fun setDone(todo: TodoEntity, done: Boolean) {
         val updated = todo.copy(isDone = done, updatedAt = System.currentTimeMillis())
