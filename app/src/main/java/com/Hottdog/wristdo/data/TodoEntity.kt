@@ -1,5 +1,4 @@
 package com.Hottdog.wristdo.data
-
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -12,7 +11,9 @@ data class TodoEntity(
     val dueAt: Long? = null,
     val isDone: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false, // 软删除标记
+    val deletedAt: Long? = null     // 删除时间
 ) {
     companion object {
         const val PRIORITY_NORMAL = 0
