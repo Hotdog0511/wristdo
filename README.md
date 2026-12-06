@@ -1,5 +1,5 @@
 # 腕办 WristDo
-在低端安卓手表上运行的独立待办应用。
+在安卓手表上运行的独立待办应用。
 - 包名：`com.Hottdog.wristdo`
 - 目标：Android 8.1 (API 27)，无 GMS，屏幕 368x448。
 
