@@ -3,9 +3,11 @@ package com.Hottdog.wristdo.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,6 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,42 +54,60 @@ fun TodoEditScreen(viewModel: TodoViewModel, todoId: Long?, onBack: () -> Unit) 
             onCancel = { showDatePicker = false }
         )
     } else {
-        Column(Modifier.fillMaxSize().background(Background).imePadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("取消", fontSize = 15.sp, color = SecondaryText) }
-                Spacer(Modifier.weight(1f))
-                Text(if (todoId == null) "新建待办" else "编辑待办", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = PrimaryText)
+        Column(Modifier.fillMaxSize().background(Background).imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Text("取消", fontSize = 15.sp, color = SecondaryText) }
+                Text(if (todoId == null) "新建待办" else "编辑待办", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Spacer(Modifier.width(32.dp))
             }
-            OutlinedTextField(
-                value = title, onValueChange = { title = it }, label = { Text("标题", fontSize = 13.sp) },
-                singleLine = true, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, color = PrimaryText),
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AccentImportant, unfocusedBorderColor = SecondaryText.copy(alpha = 0.4f), cursorColor = AccentImportant, focusedLabelColor = AccentImportant, unfocusedLabelColor = SecondaryText)
-            )
-            OutlinedTextField(
-                value = note, onValueChange = { note = it }, label = { Text("备注（可选）", fontSize = 13.sp) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), maxLines = 3,
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = PrimaryText),
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = AccentImportant, unfocusedBorderColor = SecondaryText.copy(alpha = 0.4f), cursorColor = AccentImportant, focusedLabelColor = AccentImportant, unfocusedLabelColor = SecondaryText)
-            )
-            Text("优先级", fontSize = 13.sp, color = SecondaryText)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+            Box(Modifier.fillMaxWidth().background(Card, RoundedCornerShape(16.dp)).padding(16.dp)) {
+                if (title.isEmpty()) Text("标题", color = SecondaryText, fontSize = 16.sp)
+                BasicTextField(
+                    value = title, onValueChange = { title = it },
+                    textStyle = TextStyle(fontSize = 16.sp, color = PrimaryText, fontWeight = FontWeight.Medium),
+                    cursorBrush = SolidColor(AccentImportant), modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Box(Modifier.fillMaxWidth().background(Card, RoundedCornerShape(16.dp)).padding(16.dp)) {
+                if (note.isEmpty()) Text("备注（可选）", color = SecondaryText, fontSize = 14.sp)
+                BasicTextField(
+                    value = note, onValueChange = { note = it },
+                    textStyle = TextStyle(fontSize = 14.sp, color = PrimaryText),
+                    cursorBrush = SolidColor(AccentImportant), modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)
+                )
+            }
+
+            Text("优先级", fontSize = 13.sp, color = SecondaryText, modifier = Modifier.padding(start = 4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PriorityChip("普通", priority == TodoEntity.PRIORITY_NORMAL, AccentDone) { priority = TodoEntity.PRIORITY_NORMAL }
                 PriorityChip("重要", priority == TodoEntity.PRIORITY_IMPORTANT, AccentImportant) { priority = TodoEntity.PRIORITY_IMPORTANT }
             }
-            Text("截止日期", fontSize = 13.sp, color = SecondaryText)
+
+            Text("截止日期", fontSize = 13.sp, color = SecondaryText, modifier = Modifier.padding(start = 4.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f).heightIn(min = 48.dp).background(Card, RoundedCornerShape(24.dp)).clickable { showDatePicker = true }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(dueAt?.let { TimeFormat.formatDue(it) } ?: "选择日期", fontSize = 14.sp, color = if (dueAt != null) PrimaryText else SecondaryText, fontWeight = if (dueAt != null) FontWeight.Medium else FontWeight.Normal)
+                Box(
+                    Modifier.weight(1f).height(48.dp).background(Card, RoundedCornerShape(16.dp))
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { showDatePicker = true }
+                        .padding(horizontal = 16.dp), 
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(dueAt?.let { TimeFormat.formatDue(it) } ?: "选择日期", fontSize = 15.sp, color = if (dueAt != null) PrimaryText else SecondaryText)
                 }
-                if (dueAt != null) { TextButton(onClick = { dueAt = null }) { Text("清除", fontSize = 13.sp, color = SecondaryText) } }
+                if (dueAt != null) { 
+                    TextButton(onClick = { dueAt = null }) { Text("清除", fontSize = 14.sp, color = SecondaryText) } 
+                }
             }
-            Spacer(Modifier.height(4.dp))
+
+            Spacer(Modifier.height(16.dp))
+            
             Button(
                 onClick = { viewModel.save(todoId, title, note.ifBlank { null }, priority, dueAt); onBack() },
-                modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AccentDone, contentColor = Color.White)
-            ) { Text("保存", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = AccentDone, contentColor = Color.Black),
+                elevation = ButtonDefaults.buttonElevation(0.dp)
+            ) { Text("保存", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -104,7 +126,7 @@ private fun DatePickerContent(initialDate: Long?, onConfirm: (Long) -> Unit, onC
         Spacer(Modifier.height(8.dp))
         CalendarView(selectedDate = selectedDayStart, onDateSelected = { selectedDayStart = it }, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().height(48.dp).background(Card, RoundedCornerShape(24.dp)).clickable(onClick = onClear), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(48.dp).background(Card, RoundedCornerShape(16.dp)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClear), contentAlignment = Alignment.Center) {
             Text("不设日期", fontSize = 14.sp, color = SecondaryText, fontWeight = FontWeight.Medium)
         }
     }
@@ -125,7 +147,16 @@ private fun resolveReminderTime(dayStart: Long): Long {
 
 @Composable
 private fun PriorityChip(label: String, selected: Boolean, selectedColor: Color, onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = 48.dp).clickable(onClick = onClick).background(color = if (selected) selectedColor.copy(alpha = 0.18f) else Card, shape = RoundedCornerShape(24.dp)).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-        Text(label, fontSize = 15.sp, color = if (selected) selectedColor else SecondaryText, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+    val bg = if (selected) selectedColor.copy(alpha = 0.15f) else Card
+    val textColor = if (selected) selectedColor else SecondaryText
+    
+    Box(
+        Modifier.height(44.dp)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .background(bg, RoundedCornerShape(16.dp))
+            .padding(horizontal = 20.dp), 
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, fontSize = 15.sp, color = textColor, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
     }
 }
