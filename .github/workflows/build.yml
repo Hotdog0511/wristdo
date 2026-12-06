@@ -4,9 +4,6 @@ on:
   push:
     branches: [ "main" ]
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,20 +11,27 @@ jobs:
     - uses: actions/checkout@v4
     
     - name: Set up JDK 17
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
-        cache: gradle
+
+    # --- 方案二：如果选择不提交 gradlew，启用下面这两步 ---
+    # - name: Generate Gradle Wrapper
+    #   run: gradle wrapper
+    #   working-directory: . # 如果项目在子目录，改为 ./android
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
+      # working-directory: ./android  # 方案三：如果 gradlew 在子目录，取消此行注释
 
     - name: Build with Gradle
       run: ./gradlew assembleDebug
+      # working-directory: ./android  # 方案三：如果 gradlew 在子目录，取消此行注释
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
+        # 注意：如果启用了 working-directory: ./android，path 也要相应调整
         path: app/build/outputs/apk/debug/*.apk
