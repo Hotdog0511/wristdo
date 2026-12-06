@@ -1,5 +1,6 @@
 package com.Hottdog.wristdo
 
+import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,14 +18,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WristDoTheme {
-                WristDoNavHost()
+                // 这里把 application 传给 NavHost
+                WristDoNavHost(application) 
             }
         }
     }
 }
 
 @Composable
-private fun WristDoNavHost() {
+private fun WristDoNavHost(application: Application) {
     val viewModel: TodoViewModel = viewModel(factory = TodoViewModel.factory(application))
     var editingId by remember { mutableStateOf<Long?>(null) }
     var isAdding by remember { mutableStateOf(false) }
