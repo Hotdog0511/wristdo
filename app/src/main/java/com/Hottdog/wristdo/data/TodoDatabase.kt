@@ -1,11 +1,10 @@
 package com.Hottdog.wristdo.data
-
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [TodoEntity::class], version = 1, exportSchema = false)
+@Database(entities = [TodoEntity::class], version = 2, exportSchema = false) // 升级为 2
 abstract class TodoDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao
 
@@ -15,7 +14,9 @@ abstract class TodoDatabase : RoomDatabase() {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext, TodoDatabase::class.java, "wristdo.db"
-                ).build().also { INSTANCE = it }
+                )
+                .fallbackToDestructiveMigration() // 允许破坏性迁移
+                .build().also { INSTANCE = it }
             }
         }
     }
