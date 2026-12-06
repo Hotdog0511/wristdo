@@ -26,11 +26,8 @@ import com.Hottdog.wristdo.ui.theme.SecondaryText
 
 @Composable
 fun CircleCheckbox(
-    checked: Boolean, 
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier, 
-    diameter: Dp = 28.dp, 
-    hitTarget: Dp = 56.dp // 放大热区防误触
+    checked: Boolean, onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier, diameter: Dp = 28.dp, hitTarget: Dp = 56.dp
 ) {
     val borderColor by animateColorAsState(
         targetValue = if (checked) AccentDone else SecondaryText,
@@ -44,12 +41,10 @@ fun CircleCheckbox(
         targetValue = if (checked) 1f else 0f,
         animationSpec = spring(stiffness = Spring.StiffnessMedium), label = "fill"
     )
-    
     val interaction = remember { MutableInteractionSource() }
 
     Box(
-        modifier = modifier
-            .size(hitTarget) 
+        modifier = modifier.size(hitTarget)
             .clickable(interactionSource = interaction, indication = null) { onCheckedChange(!checked) },
         contentAlignment = Alignment.Center
     ) {
