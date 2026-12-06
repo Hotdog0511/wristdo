@@ -33,12 +33,12 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         val donePending = PendingIntent.getBroadcast(context, todoId.toInt() + 1000, doneIntent, flags)
 
-        val snoozeIntent = Intent(context, ReminderActionReceiver::class.java).apply {
-            action = ACTION_SNOOZE
+        val snoozeHourIntent = Intent(context, ReminderActionReceiver::class.java).apply {
+            action = ACTION_SNOOZE_HOUR
             putExtra(EXTRA_TODO_ID, todoId)
             putExtra(EXTRA_TITLE, title)
         }
-        val snoozePending = PendingIntent.getBroadcast(context, todoId.toInt() + 2000, snoozeIntent, flags)
+        val snoozeHourPending = PendingIntent.getBroadcast(context, todoId.toInt() + 3000, snoozeHourIntent, flags)
 
         val notification = NotificationCompat.Builder(context, WristDoApp.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
@@ -48,7 +48,7 @@ class ReminderReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setContentIntent(contentPending)
             .addAction(0, "完成", donePending)
-            .addAction(0, "稍后10分钟", snoozePending)
+            .addAction(0, "延后1小时", snoozeHourPending)
             .build()
 
         NotificationManagerCompat.from(context).notify(todoId.toInt(), notification)
@@ -59,5 +59,6 @@ class ReminderReceiver : BroadcastReceiver() {
         const val EXTRA_TITLE = "extra_title"
         const val ACTION_MARK_DONE = "com.Hottdog.wristdo.MARK_DONE"
         const val ACTION_SNOOZE = "com.Hottdog.wristdo.SNOOZE"
+        const val ACTION_SNOOZE_HOUR = "com.Hottdog.wristdo.SNOOZE_HOUR"
     }
 }
