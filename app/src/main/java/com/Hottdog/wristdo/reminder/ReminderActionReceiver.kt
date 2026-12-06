@@ -26,6 +26,10 @@ class ReminderActionReceiver : BroadcastReceiver() {
                         val snoozeTime = System.currentTimeMillis() + 10 * 60 * 1000L
                         ReminderScheduler(context).schedule(todoId, todo.title, snoozeTime)
                     }
+                    ReminderReceiver.ACTION_SNOOZE_HOUR -> { // 处理1小时延后
+                        val snoozeTime = System.currentTimeMillis() + 60 * 60 * 1000L
+                        ReminderScheduler(context).schedule(todoId, todo.title, snoozeTime)
+                    }
                 }
             } finally {
                 pendingResult.finish()
