@@ -2,8 +2,9 @@ package com.Hottdog.wristdo.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -29,14 +30,14 @@ fun CalendarView(selectedDate: Long?, onDateSelected: (Long) -> Unit, modifier: 
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(32.dp).clickable {
+            Box(Modifier.size(32.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 val cal = Calendar.getInstance().apply { clear(); set(displayYear, displayMonth, 1); add(Calendar.MONTH, -1) }
                 displayYear = cal.get(Calendar.YEAR); displayMonth = cal.get(Calendar.MONTH)
             }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.KeyboardArrowLeft, "上个月", tint = PrimaryText, modifier = Modifier.size(20.dp)) }
             
             Text("${displayYear}年${displayMonth + 1}月", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AccentImportant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             
-            Box(Modifier.size(32.dp).clickable {
+            Box(Modifier.size(32.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 val cal = Calendar.getInstance().apply { clear(); set(displayYear, displayMonth, 1); add(Calendar.MONTH, 1) }
                 displayYear = cal.get(Calendar.YEAR); displayMonth = cal.get(Calendar.MONTH)
             }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.KeyboardArrowRight, "下个月", tint = PrimaryText, modifier = Modifier.size(20.dp)) }
@@ -61,17 +62,18 @@ fun CalendarView(selectedDate: Long?, onDateSelected: (Long) -> Unit, modifier: 
                             val lunarText = getLunarText(displayYear, displayMonth + 1, dayNum)
 
                             Column(
-                                Modifier.fillMaxSize()
-                                    .background(color = if (isSelected) AppleRed else Color.Transparent, shape = RoundedCornerShape(6.dp))
-                                    .clickable { onDateSelected(dayMillis) },
+                                Modifier.size(40.dp)
+                                    .background(color = if (isSelected) AppleRed else Color.Transparent, shape = CircleShape)
+                                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDateSelected(dayMillis) },
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Text(dayNum.toString(), fontSize = 15.sp, fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal, color = if (isSelected) Color.White else PrimaryText)
+                                Text(
+                                    dayNum.toString(), fontSize = 15.sp, 
+                                    fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal, 
+                                    color = if (isSelected) Color.White else if (isToday) AppleRed else PrimaryText 
+                                )
                                 Text(lunarText, fontSize = 9.sp, color = if (isSelected) Color.White.copy(alpha=0.9f) else SecondaryText)
-                            }
-                            if (isToday && !isSelected) {
-                                Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp).width(12.dp).height(2.dp).background(AccentImportant, RoundedCornerShape(1.dp)))
                             }
                         }
                     }
