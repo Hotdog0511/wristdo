@@ -8,30 +8,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
+      - uses: actions/checkout@v4
 
-    # --- 方案二：如果选择不提交 gradlew，启用下面这两步 ---
-    # - name: Generate Gradle Wrapper
-    #   run: gradle wrapper
-    #   working-directory: . # 如果项目在子目录，改为 ./android
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-      # working-directory: ./android  # 方案三：如果 gradlew 在子目录，取消此行注释
+      # --- 关键新增步骤：临时生成 Gradle Wrapper ---
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper
 
-    - name: Build with Gradle
-      run: ./gradlew assembleDebug
-      # working-directory: ./android  # 方案三：如果 gradlew 在子目录，取消此行注释
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-    - name: Upload APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: app-debug
-        # 注意：如果启用了 working-directory: ./android，path 也要相应调整
-        path: app/build/outputs/apk/debug/*.apk
+      - name: Build with Gradle
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
