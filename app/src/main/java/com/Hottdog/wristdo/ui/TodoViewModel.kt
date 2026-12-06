@@ -14,6 +14,9 @@ class TodoViewModel(application: Application, private val repository: TodoReposi
     private val _uiState = MutableStateFlow<TodoUiState>(TodoUiState.Loading)
     val uiState: StateFlow<TodoUiState> = _uiState.asStateFlow()
 
+    val recentlyDeletedTodos: StateFlow<List<TodoEntity>> = repository.recentlyDeleted
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     private val snackbarMessage = MutableStateFlow<String?>(null)
     private val pendingUndo = MutableStateFlow<TodoEntity?>(null)
 
@@ -45,20 +48,24 @@ class TodoViewModel(application: Application, private val repository: TodoReposi
 
     fun delete(todo: TodoEntity) {
         viewModelScope.launch {
-            repository.delete(todo)
+            repository.delete(todo) // 软删除
             pendingUndo.value = todo
-            snackbarMessage.value = "已删除"
+            snackbarMessage.value = "已移至最近删除"
         }
     }
 
     fun undoDelete() {
         val todo = pendingUndo.value ?: return
         viewModelScope.launch {
-            repository.restore(todo)
+            repository.restoreFromBin(todo)
             pendingUndo.value = null
             snackbarMessage.value = null
         }
     }
+
+    fun restoreFromBin(todo: TodoEntity) { viewModelScope.launch { repository.restoreFromBin(todo) } }
+    fun permanentlyDelete(todo: TodoEntity) { viewModelScope.launch { repository.permanentlyDelete(todo) } }
+    fun clearBin() { viewModelScope.launch { repository.clearBin() } }
 
     fun consumeSnackbar() { snackbarMessage.value = null }
     fun clearUndo() { pendingUndo.value = null }
