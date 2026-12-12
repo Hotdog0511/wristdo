@@ -6,13 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TodoDao {
-    @Query("""
-        SELECT * FROM todos
-        WHERE isDeleted = 0
-        ORDER BY isDone ASC, priority DESC,
-        CASE WHEN dueAt IS NULL THEN 1 ELSE 0 END ASC,
-        dueAt ASC, createdAt DESC
-    """)
+    // 只做基础过滤，排序交给 UI 层处理，方便实现复杂逻辑
+    @Query("SELECT * FROM todos WHERE isDeleted = 0")
     fun observeAll(): Flow<List<TodoEntity>>
 
     @Query("SELECT * FROM todos WHERE isDeleted = 1 ORDER BY deletedAt DESC")
