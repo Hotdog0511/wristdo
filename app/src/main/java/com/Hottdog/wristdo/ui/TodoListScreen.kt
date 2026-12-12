@@ -80,14 +80,13 @@ fun TodoListScreen(viewModel: TodoViewModel, onAdd: () -> Unit, onEdit: (Long) -
                         }
                         TextButton(onClick = { isTrashMode = false }) { Text("完成", fontSize = 14.sp, color = AccentDone) }
                     } else {
-                        // 取消了“已完成”的切换按钮，现在统一展示（按不同逻辑排列）
                         IconButton(onClick = { isTrashMode = true }) { Icon(Icons.Filled.Delete, contentDescription = "回收站", tint = SecondaryText) }
                     }
                 }
             }
 
             if (isTrashMode) {
-                // 回收站逻辑不变
+                // 回收站
                 if (deletedTodos.isEmpty()) {
                     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Icon(Icons.Filled.Delete, null, tint = SecondaryText, modifier = Modifier.size(48.dp))
@@ -110,43 +109,50 @@ fun TodoListScreen(viewModel: TodoViewModel, onAdd: () -> Unit, onEdit: (Long) -
                     TodoUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally), color = AccentDone)
                     is TodoUiState.Error -> Text(state.message, color = SecondaryText)
                     is TodoUiState.Content -> {
-                        // =========== 核心排序与过滤逻辑 ===========
                         val now = System.currentTimeMillis()
+                        
+                        // =========== 核心：将数据分组并计算状态 ===========
                         val activeTodos = mutableListOf<TodoEntity>()
                         val todayDoneTodos = mutableListOf<TodoEntity>()
-                        val completedTodos = mutableListOf<TodoEntity>()
+                        val historyCompletedTodos = mutableListOf<TodoEntity>()
 
                         state.todos.forEach { todo ->
                             if (todo.isDone) {
-                                completedTodos.add(todo)
-                                // 需求5：当天勾选的事项不隐藏，仍显示在未完成界面
+                                // 已完成
                                 if (isSameDay(todo.updatedAt, now)) {
-                                    todayDoneTodos.add(todo)
+                                    todayDoneTodos.add(todo) // 今天完成的
+                                } else {
+                                    historyCompletedTodos.add(todo) // 历史完成的
                                 }
                             } else {
-                                activeTodos.add(todo)
+                                activeTodos.add(todo) // 未完成
                             }
                         }
 
-                        // 需求3、6：未完成列表排序（逾期最前 > 重要 > 截止日期升序 > 创建时间升序）
+                        // 1. 未完成（逾期、重要、截止时间）
                         val sortedActive = activeTodos.sortedWith(
-                            compareByDescending<TodoEntity> { it.dueAt != null && it.dueAt < now } // 1. 逾期最前
-                                .thenByDescending { it.priority == TodoEntity.PRIORITY_IMPORTANT } // 2. 重要其次
-                                .thenBy { it.dueAt == null } // 3. 有截止日期的排在没截止日期的前面
-                                .thenBy { it.dueAt ?: Long.MAX_VALUE } // 4. 按截止日期正序
-                                .thenBy { it.createdAt } // 5. 按创建时间正序
+                            compareByDescending<TodoEntity> { it.dueAt != null && it.dueAt < now }
+                                .thenByDescending { it.priority == TodoEntity.PRIORITY_IMPORTANT }
+                                .thenBy { it.dueAt == null }
+                                .thenBy { it.dueAt ?: Long.MAX_VALUE }
+                                .thenBy { it.createdAt }
                         )
+                        
+                        // 2. 今天完成（按截止时间或完成时间排）
+                        val sortedTodayDone = todayDoneTodos.sortedByDescending { it.dueAt ?: it.updatedAt }
 
-                        // 需求4：已完成列表按 stop_time 倒序（如果有 dueAt 用 dueAt，否则用 updatedAt）
-                        val sortedCompleted = completedTodos.sortedByDescending {
-                            it.dueAt ?: it.updatedAt
+                        // 3. 历史完成（按 stop_time 倒序）
+                        val sortedHistoryCompleted = historyCompletedTodos.sortedByDescending { it.dueAt ?: it.updatedAt }
+
+                        // 合并成一个最终展示的列表，用类型区分
+                        // 这样 LazyColumn 就绝对不会出现重复 Key 导致的崩溃
+                        val finalDisplayList = buildList {
+                            addAll(sortedActive)
+                            addAll(sortedTodayDone)
+                            addAll(sortedHistoryCompleted)
                         }
 
-                        // 最终在“未完成”主界面显示的列表 = 排序后的未完成 + 今天完成但隐藏的
-                        val displayList = sortedActive + todayDoneTodos
-                        // =========================================
-
-                        if (displayList.isEmpty()) {
+                        if (finalDisplayList.isEmpty()) {
                             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Text("☑", fontSize = 48.sp, color = SecondaryText)
                                 Spacer(Modifier.height(12.dp))
@@ -154,36 +160,16 @@ fun TodoListScreen(viewModel: TodoViewModel, onAdd: () -> Unit, onEdit: (Long) -
                             }
                         } else {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                // 渲染主列表
-                                items(displayList, key = { it.id }) { todo ->
+                                items(finalDisplayList, key = { it.id }) { todo ->
                                     Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = tween(200), placementSpec = spring(stiffness = Spring.StiffnessMediumLow))) {
                                         TodoRow(
                                             todo = todo,
                                             onToggle = viewModel::toggleDone,
-                                            onDelete = { viewModel.delete(it) }, // 需求1：直接删除
+                                            onDelete = { viewModel.delete(it) },
                                             onEdit = onEdit
                                         )
                                     }
                                 }
-
-                                // 可以在此处加一个简单的分隔线，区分已完成事项
-                                if (sortedCompleted.isNotEmpty()) {
-                                    item {
-                                        Spacer(Modifier.height(16.dp))
-                                        Text("已完成", fontSize = 14.sp, color = SecondaryText, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
-                                    }
-                                    items(sortedCompleted, key = { it.id }) { todo ->
-                                        Box(Modifier.animateItem()) {
-                                            TodoRow(
-                                                todo = todo,
-                                                onToggle = viewModel::toggleDone, // 需求7：取消勾选自然回到未完成区
-                                                onDelete = { viewModel.delete(it) },
-                                                onEdit = onEdit
-                                            )
-                                        }
-                                    }
-                                }
-                                
                                 item { Spacer(Modifier.height(80.dp)) }
                             }
                         }
