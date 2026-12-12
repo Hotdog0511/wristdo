@@ -13,8 +13,12 @@ android {
         applicationId = "com.Hottdog.wristdo"
         minSdk = 27
         targetSdk = 27
-        versionCode = 1
-        versionName = "1.0.0"
+        
+        // 👇 修改了这里 👇
+        versionCode = 2       // 内部版本号必须递增，原来是 1
+        versionName = "1.2"   // 显示版本号改成 1.2
+        // 👆 修改了这里 👆
+        
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -50,7 +54,7 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
-    implementation("androidx.compose.material:material-icons-extended") // 必须引入
+    implementation("androidx.compose.material:material-icons-extended")
 
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
