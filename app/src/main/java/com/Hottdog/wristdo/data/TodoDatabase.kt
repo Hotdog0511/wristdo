@@ -4,7 +4,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [TodoEntity::class], version = 2, exportSchema = false) // 升级为 2
+// 确保 version = 2
+@Database(entities = [TodoEntity::class], version = 2, exportSchema = false)
 abstract class TodoDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao
 
@@ -15,7 +16,8 @@ abstract class TodoDatabase : RoomDatabase() {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext, TodoDatabase::class.java, "wristdo.db"
                 )
-                .fallbackToDestructiveMigration() // 允许破坏性迁移
+                // 如果旧数据库结构冲突，直接清空重建（非常关键的防闪退代码）
+                .fallbackToDestructiveMigration() 
                 .build().also { INSTANCE = it }
             }
         }
