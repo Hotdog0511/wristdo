@@ -14,4 +14,4 @@ APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
 ## 已知
 - 本应用基于标准触摸屏开发，不依赖旋转表冠和语音服务。
 - 原生通知渠道（API 26+），如果系统拦截后台，提醒可能会延迟。
-1.2
+- Version:1.2
